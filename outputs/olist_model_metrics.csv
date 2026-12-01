@@ -1,0 +1,3 @@
+Model,Accuracy,Precision,Recall
+Baseline,0.9208918249380678,0.0,0.0
+Logistic Regression,0.9205615194054501,0.0,0.0

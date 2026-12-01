@@ -1,0 +1,38 @@
+column_name,data_type,description,source,transformation_or_derivation,notes_or_concerns
+order_id,str,Unique identifier for each order,orders,None,Primary key for the order-level ABT
+customer_id,str,identifier for the customer associated with the order,customers,Joined to orders using customer_id,Used to connect customer information to each order
+order_status,str,Current status of the order,orders,None,Used to determine whether an order is eligible for the delivered_late target
+order_purchase_timestamp,datetime64[us],Date and time when the order was purchased,orders,Converted to datetime,Used to derive purchase timing variables and delivery durations
+order_approved_at,datetime64[us],Date and time when the order was approved,orders,Converted to datetime,May be useful for understanding order processing timing
+order_delivered_carrier_date,datetime64[us],Date and time when the order was delivered to the carrier,orders,Converted to datetime,47 records have a carrier delivery date before the purchase date
+order_delivered_customer_date,datetime64[us],Date and time when the order was delivered to the customer,orders,Converted to datetime,Missing for undelivered orders and used to determine the delivered_late target
+order_estimated_delivery_date,datetime64[us],Estimated delivery date for the order,orders,Converted to datetime,Used with the actual delivery date to determine the delivered_late target
+customer_unique_id,str,Unique identifier for the customer across orders,customers,Joined to orders using customer_id,A customer may be associated with more than one order
+customer_zip_code_prefix,int64,Zip code prefix for the customer,customers,Joined to orders using customer_id,Used to connect customer location information
+customer_city,str,City associated with the customer,customers,Joined to orders using customer_id,Customer location information
+customer_state,str,State associated with the customer,customers,Joined to orders using customer_id,Customer location information
+geolocation_zip_code_prefix,float64,Zip code prefix used for geolocation matching,geolocation,Joined to customers using customer_zip_code_prefix,Used to connect aggregated geolocation information
+customer_lat,float64,Latitude associated with the customer zip code prefix,geolocation,Joined and renamed from geolocation_lat,Represents customer location
+customer_lng,float64,Longitude associated with the customer zip code prefix,geolocation,Joined and renamed from geolocation_lng,Represents customer location
+customer_geo_source_records,float64,Number of geolocation records used for the customer location,geolocation,Joined and renamed from geolocation_records,Provides information about the geolocation source records
+order_item_count,float64,Number of item records associated with the order,order_items,Aggregated by order_id using count,Missing for orders without an item summary
+product_count,float64,Number of unique products in the order,order_items,Aggregated by order_id using unique product count,Missing for orders without an item summary
+seller_count,float64,Number of unique sellers associated with the order,order_items,Aggregated by order_id using unique seller count,Missing for orders without an item summary
+category_count,float64,Number of unique product categories in the order,order_items and products,Product information joined to items and aggregated by order_id,Missing for orders without an item summary
+seller_state_count,float64,Number of unique seller states associated with the order,order_items and sellers,Seller information joined to items and aggregated by order_id,Missing for orders without an item summary
+item_price_total,float64,Total item price for the order,order_items,Aggregated by order_id using sum of price,Missing for orders without an item summary
+freight_total,float64,Total freight value for the order,order_items,Aggregated by order_id using sum of freight_value,Missing for orders without an item summary
+product_weight_mean_g,float64,Average product weight in grams for the order,order_items and products,Product weights joined to items and averaged by order_id,Some product weight information is missing
+payment_record_count,int64,Number of payment records associated with the order,order_payments,Aggregated by order_id using count,Payment information summarized to preserve one row per order
+payment_total,float64,Total payment value for the order,order_payments,Aggregated by order_id using sum of payment_value,Payment information summarized to preserve one row per order
+payment_installments_max,int64,Maximum number of payment installments associated with the order,order_payments,Aggregated by order_id using maximum payment_installments,Payment information summarized to preserve one row per order
+payment_type_count,int64,Number of unique payment types associated with the order,order_payments,Aggregated by order_id using unique payment type count,Payment information summarized to preserve one row per order
+review_record_count,float64,Number of review records associated with the order,order_reviews,Aggregated by order_id using record count,Missing for orders without a review summary
+review_score_mean,float64,Average review score associated with the order,order_reviews,Aggregated by order_id using mean review score,Missing for orders without a review summary
+review_comment_present,float64,Indicates whether a review comment is present for the order,order_reviews,Created from review_comment_message and aggregated by order_id using maximum,Missing for orders without a review summary
+purchase_month,int32,Month when the order was purchased,orders,Derived from order_purchase_timestamp,May help identify seasonal patterns in late deliveries
+purchase_dayofweek,int32,Day of the week when the order was purchased,orders,Derived from order_purchase_timestamp,May help identify timing patterns in late deliveries
+promised_delivery_days,int64,Number of days between purchase and estimated delivery,orders,Calculated from order_estimated_delivery_date minus order_purchase_timestamp,Represents the promised delivery window
+delivery_days,float64,Number of days between purchase and actual customer delivery,orders,Calculated from order_delivered_customer_date minus order_purchase_timestamp,Missing when customer delivery date is unavailable
+delivered_late,Int64,Indicates whether an eligible delivered order arrived after its estimated delivery date,orders,Created by comparing actual and estimated delivery dates for delivered orders with observed dates,Target variable; undelivered and ineligible orders remain missing rather than being treated as on time
+high_review_score,Int64,Indicates whether the average review score is at least 4,order_reviews,Created from review_score_mean for orders with an observed review,Missing when review outcome is unavailable
